@@ -10,6 +10,7 @@ from .coverage import (
     uncovered_points,
     zones_envelope,
 )
+from .decision import Dispatch, DispatchOutcome, dispatch
 from .distance import (
     DistanceError,
     ServiceHint,
@@ -53,6 +54,8 @@ __all__ = [
     "CoverageError",
     "CoverageGap",
     "CoverageReport",
+    "Dispatch",
+    "DispatchOutcome",
     "DistanceError",
     "GeometryError",
     "Point",
@@ -72,6 +75,7 @@ __all__ = [
     "by_priority",
     "by_smallest_area",
     "constant_speed",
+    "dispatch",
     "distance_to_store",
     "haversine_metres",
     "nearest_store",

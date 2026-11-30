@@ -138,6 +138,43 @@ nearest_store(index, address).distance_m # how far the closest store is
 The library answers the first step and gives you the vocabulary for the second;
 the rule itself stays yours.
 
+### One answer, with a reason when there is none
+
+The three steps compose into a single question, and `dispatch` asks it. It also
+keeps the difference a bare lookup loses: an address outside every ring and an
+address whose only zone is shut both come back as the same empty tuple.
+
+```python
+from datetime import datetime
+
+from delivery_zones import DispatchOutcome, TieBreak, by_priority, dispatch
+
+decision = dispatch(
+    index,
+    address,
+    policy=by_priority(TieBreak.FIRST),
+    moment=datetime.now(),
+)
+
+if decision:
+    decision.store_id                # who takes the order
+    decision.fee_tier                # what it costs
+    decision.hint.distance_m         # how far its store is, when it declares one
+else:
+    decision.outcome                 # UNCOVERED, CLOSED or DECLINED
+    decision.describe()              # a line for the log or the assertion
+```
+
+`policy` is required, because electing a winner is a business rule. `moment` is
+optional and filters before the ranking, so a closed hub never wins on priority
+and the smaller ring that is still open takes the order; without a moment the
+service hours are not consulted at all. `considered` holds every zone covering
+the address whatever the outcome, which is what a refusal needs to be
+explained, and `hint` is `None` for an elected zone that declares no
+`store_location`. `DispatchOutcome.DECLINED` is what a rule of your own
+returning nothing looks like, while a tie your policy refuses to settle still
+raises `AmbiguousCoverage` instead of becoming an outcome.
+
 ### Overlapping zones
 
 A city hub and a store's own ring routinely cover the same street, and which
