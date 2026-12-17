@@ -19,6 +19,10 @@ __all__ = [
     "polygons_from_geojson",
 ]
 
+# Square degrees. About a tenth of a metre on a side, far below any zone a
+# catalogue draws on purpose, so only degenerate rings fall under it.
+_MIN_RING_AREA = 1e-12
+
 
 class GeometryError(ValueError):
     """Raised when coordinates do not describe a usable polygon."""
@@ -122,8 +126,12 @@ def _ring(coordinates: Any, role: str) -> tuple[Point, ...]:
     points = tuple(_point(item) for item in coordinates)
     if len(points) > 1 and points[0] == points[-1]:
         points = points[:-1]
-    if len(points) < 3:
+    if len(set(points)) < 3:
         raise GeometryError(f"{role} ring needs at least three distinct positions")
+    if _ring_area(points) <= _MIN_RING_AREA:
+        raise GeometryError(
+            f"{role} ring encloses no area: its positions lie on a single line"
+        )
     return points
 
 
